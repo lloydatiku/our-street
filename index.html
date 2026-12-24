@@ -130,6 +130,34 @@ img.thing{object-fit:contain;filter:drop-shadow(0 5px 6px #0b163340);-webkit-use
 .talking img{animation:ptalk .5s ease-in-out infinite alternate!important}@keyframes ptalk{to{transform:translateY(-4px) scale(1.015)}}
 .win .pimg{height:160px;margin-top:4px}.face .pimg{height:175%}.ring .pimg{height:170%}
 .cards button img.thing,.drag img.thing{padding:2%}
+/* ---- weeks 8-13: where is it? ---- */
+.scn{position:relative;display:block;width:100%;height:100%}
+.scn>span{position:absolute;display:block}.scn .thing{width:100%;height:100%;display:block}
+.scn .pl,.scn .pb{left:12%;bottom:2%;width:76%;height:72%;z-index:2}.scn .pb{z-index:1}
+.scn .ob{width:32%;height:32%;left:34%;bottom:2%;z-index:3}
+.pl-tree .pl{left:4%;width:74%;height:96%}
+.pl-chair .pl{left:18%;width:64%;height:80%}
+.pr-on.pl-table .ob{bottom:48%}.pr-on.pl-chair .ob{bottom:38%;left:36%;width:28%;height:28%}.pr-on.pl-box .ob{bottom:49%}
+.pr-under .ob{width:26%;height:26%;left:37%;bottom:3%}
+.pr-in .ob{bottom:30%;left:35%;width:30%;height:30%}
+.pr-next .pl{left:0;width:60%}.pl-tree.pr-next .pl{left:0;width:62%}.pl-chair.pr-next .pl{left:2%;width:54%}
+.pr-next .ob{left:63%;width:34%;height:34%}
+.pr-behind .ob{z-index:1;width:28%;height:28%;left:40%;bottom:36%}.pl-chair.pr-behind .ob{bottom:58%}.pl-tree.pr-behind .ob{bottom:6%;left:43%;width:24%;height:24%}
+.pr-front .ob{z-index:3;bottom:0;left:32%;width:36%;height:36%}.pl-tree.pr-front .ob{left:30%}
+.scn.cover .ob{opacity:0}.scn .ob{transition:opacity .4s}.scn.look .pl{animation:wig .5s}@keyframes wig{30%{rotate:-4deg}70%{rotate:4deg}}
+.scn.landed .ob{animation:bounce .5s}
+.solo.wide{width:min(52%,300px)}
+.putscn{position:absolute;left:30%;bottom:8%;width:min(44%,330px);aspect-ratio:1}
+.putscn>.scn{position:absolute;inset:0}.zonebox{position:absolute!important;inset:0;pointer-events:none}
+.zone{border-radius:18px}.zone.show{outline:4px dashed #1e2a4a55;outline-offset:2px;animation:zp 1.4s ease-in-out infinite}@keyframes zp{50%{outline-color:#1e2a4a22}}
+.tray{position:absolute;right:3%;bottom:12%;width:min(20%,130px)}.tray .drag{width:100%;max-width:none;touch-action:none}
+.spots button{padding:6px!important}.spots .yes{box-shadow:0 0 0 7px #37a666}
+.chips.pics .chip.pic{width:86px;height:86px;padding:8px;background:#fff;border-radius:18px}.chip.pic .thing{width:100%;height:100%}
+/* ---- week 14: actions ---- */
+.fullp{display:block;width:100%;height:100%}.fullp .person{display:block;width:100%;height:100%}
+.cards .fullp .pimg{height:100%}
+@media(max-width:560px){.putscn{left:28%;width:50%;bottom:16%}.tray{bottom:20%;width:22%}.solo.wide{width:58%}.chips.pics .chip.pic{width:70px;height:70px}}
+.cards button:has(.fullp){aspect-ratio:3/4}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}.runner{display:none!important}}</style></head><body><div id="app"></div><script>
 /* Pictures: people with jointed limbs, objects, and places. Everything is inline SVG. */
 const INK='#1e2a4a';
@@ -144,10 +172,10 @@ const CAST={
   joe:{name:'Grandad Joe',skin:'#6b4029',hair:'#d9d9de',style:'cap',top:'#4a7fc1',legs:'#4b4f5e',shoe:'#3a2a22',adult:1,beard:1,glasses:1,pitch:.8},
 };
 const LOOKS=[
-  {skin:'#5a3420',hair:'#160e0a',style:'flat'},{skin:'#7a4a2b',hair:'#22160f',style:'puffs'},
-  {skin:'#b97a4c',hair:'#1f1714',style:'side'},{skin:'#a9693f',hair:'#2d7f86',style:'hijab'},
-  {skin:'#f0c596',hair:'#1c1a22',style:'bob'},{skin:'#f6cfae',hair:'#9a5a2c',style:'short'},
-  {skin:'#fad9c1',hair:'#e9b949',style:'pony'},{skin:'#7a4a2b',hair:'#160e0a',style:'braids'},
+  {skin:'#5a3420',hair:'#160e0a',style:'flat',img:'look0'},{skin:'#7a4a2b',hair:'#22160f',style:'puffs',img:'look1'},
+  {skin:'#b97a4c',hair:'#1f1714',style:'side',img:'look2'},{skin:'#a9693f',hair:'#2d7f86',style:'hijab'},
+  {skin:'#f0c596',hair:'#1c1a22',style:'bob',img:'look3'},{skin:'#f6cfae',hair:'#9a5a2c',style:'short',img:'look4'},
+  {skin:'#fad9c1',hair:'#e9b949',style:'pony'},{skin:'#7a4a2b',hair:'#160e0a',style:'braids',img:'look5'},
 ];
 function shade(hex,k){const n=parseInt(hex.length<5?hex.slice(1).replace(/./g,'$&$&'):hex.slice(1),16);
   return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))).toString(16).padStart(2,'0')).join('')}
@@ -170,10 +198,11 @@ function hairFront(p){const h=p.hair,l=shade(h,1.35);return({
   cap:`<path d="M58 74Q58 62 62 58M142 74Q142 62 138 58" stroke="${h}" stroke-width="9" stroke-linecap="round"/><path d="M54 52Q58 22 102 22T148 50Q100 40 54 52Z" fill="#6d5b4b"/><path d="M54 52Q96 38 150 50Q156 58 146 58Q98 48 60 60Q50 60 54 52Z" fill="#54463a"/>`,
 }[p.style]||'')}
 /* real pictures, kept in images/ next to index.html */
-const PHOTO=new Set('apple banana orange egg cup ball book shoe hat car key spoon umbrella dog cat fish bird duck computer chair bus flower pizza burger chocolate sweets cola milk television bag basket icecream amara tom mei zayn'.split(' '));
-const IMG=k=>`images/${k}.png`;
+const PHOTO=new Set('apple banana orange egg cup ball book shoe hat car key spoon umbrella dog cat fish bird duck computer chair bus flower pizza burger chocolate sweets cola milk television bag basket icecream amara tom mei zayn nathan ellie safiya joe look0 look1 look2 look3 look4 look5'.split(' '));
+const IMG=k=>`images/${k}.webp`;
 /* pose: idle wave run jump dance clap spin stretch talk */
 function person(p,pose='idle',cls=''){
+  if(p&&typeof p==='object'&&p.img&&PHOTO.has(p.img))p=p.img;
   if(typeof p==='string'&&PHOTO.has(p))return `<span class="person ${pose} pimg ${cls}"><img src="${IMG(p)}" alt="" draggable="false"></span>`;
   p={top:'#1fa79a',legs:'#3567b8',shoe:'#e5484d',...(typeof p==='string'?CAST[p]:p)};
   const s=p.skin,sd=shade(s,.82),t=p.top,td=shade(t,.84),lg=p.legs,ld=shade(lg,.84);
@@ -250,6 +279,10 @@ const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}
 const star='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.700 7.200.800-5.400 4.900 1.500 7.200L12 18l-6.300 3.600 1.500-7.200L1.800 9.500 9 8.700z"/></svg>';
 /* ---------- everyday favourites ---------- */
 Object.assign(T,{
+ table:()=>`<rect x="4" y="34" width="92" height="9" rx="2" fill="#c08a52"/><rect x="4" y="41" width="92" height="4" fill="#8f5f33"/><rect x="11" y="45" width="7" height="52" rx="2" fill="#9c6a3b"/><rect x="82" y="45" width="7" height="52" rx="2" fill="#9c6a3b"/><rect x="11" y="45" width="3" height="52" fill="#000" opacity=".12"/>`,
+ box:()=>`<path d="M8 40H92V96H8Z" fill="#d6a565"/><path d="M8 40H92V47H8Z" fill="#b98546"/><path d="M8 40L1 27H38L50 40Z" fill="#e6bd83"/><path d="M92 40L99 27H62L50 40Z" fill="#e6bd83"/><path d="M36 66h28" stroke="#a8743c" stroke-width="3" stroke-linecap="round"/><path d="M8 40V96" stroke="#000" stroke-opacity=".1" stroke-width="5"/>`,
+ boxin:()=>`<path d="M16 26L24 10H76L84 26Z" fill="#d3a062"/><path d="M8 40L16 26H84L92 40Z" fill="#6e4b2a"/>`,
+ tree:()=>`<rect x="44" y="50" width="12" height="48" rx="3" fill="#7a4a2b"/><rect x="44" y="50" width="4" height="48" fill="#000" opacity=".12"/><circle cx="50" cy="32" r="27" fill="#3f9a4a"/><circle cx="29" cy="45" r="17" fill="#4fae55"/><circle cx="71" cy="45" r="17" fill="#4fae55"/><circle cx="52" cy="17" r="15" fill="#5cbc5f"/><circle cx="40" cy="26" r="5" fill="#e5484d"/><circle cx="64" cy="38" r="5" fill="#e5484d"/>`,
  icecream:()=>`<path d="M30 48H70L50 96Z" fill="#dc9a4e"/><path d="M36 60L58 78M42 74L62 56M34 54L54 86M66 54L46 86" stroke="#b5732d" stroke-width="3"/><circle cx="34" cy="40" r="17" fill="#f7a7bd"/><circle cx="66" cy="40" r="17" fill="#fff1cf"/><circle cx="50" cy="24" r="18" fill="#8a5434"/><path d="M18 46q5 10 12 4 5 8 12 1 7 8 14 0 7 7 14-1 9 5 12-4" stroke="#f7a7bd" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M42 14l5-3M55 20l5 3M44 28l5 2" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>`,
  pizza:()=>`<path d="M8 26Q50 2 92 26L54 94Q50 99 46 94Z" fill="#ffd35c"/><path d="M8 26Q50 2 92 26L86 37Q50 16 14 37Z" fill="#c9823a"/><circle cx="38" cy="42" r="9" fill="#d8402f"/><circle cx="63" cy="46" r="9" fill="#d8402f"/><circle cx="50" cy="67" r="8" fill="#d8402f"/><path d="M50 32l7 5M42 57l7-3M60 62l5 4" stroke="#37a666" stroke-width="5" stroke-linecap="round"/>`,
  burger:()=>`<path d="M12 42Q12 14 50 14T88 42Z" fill="#dd9340"/><path d="M34 26l4 3M50 22l4 3M66 28l4 3M44 34l4 2" stroke="#fff1cf" stroke-width="4" stroke-linecap="round"/><path d="M8 48q7 10 14 0 7 10 14 0 7 10 14 0 7 10 14 0 7 10 14 0 7 10 14-2" stroke="#4fb56d" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M10 54H90L72 66Z" fill="#ffc83d"/><rect x="11" y="58" width="78" height="14" rx="7" fill="#6e3f27"/><path d="M13 74H87V78Q87 89 76 89H24Q13 89 13 78Z" fill="#dd9340"/>`,
@@ -288,6 +321,20 @@ const WEEKS=[
   home:['Count the stairs as you climb them.','Count the cars outside. “These are four cars.”','Put apples in a bowl and count them.','Count the people at the table.','In the shop, put three things in the basket and count.']},
  {t:'The street party',s:'Everything together!',f:'safiya',bg:'party',days:[['apple','dog','cup'],['mei','pizza','bag'],['red ball','blue hat','yellow car'],['3 cats','4 apples','2 cars'],['icecream','burger','cola']],
   home:['Play “What is it?” with a toy in a bag.','Say hello to someone new.','Find something blue and something round.','Count the shoes by the door.','Have a small party. Each person asks one question.']},
+ {t:'On the table',s:'The cup is on the table.',f:'joe',bg:'room',days:[['cup@on@table','dog@on@chair','book@on@table'],['ball@on@chair','apple@on@table','cat@on@box'],['shoe@on@chair','duck@on@box','pizza@on@table'],['burger@on@table','cat@on@chair','hat@on@box'],['icecream@on@table','dog@on@box','key@on@chair']],
+  home:['Put a cup on the table. Ask, “Where is the cup?”','At tea time, say where the food is. “The pizza is on the table.”','Put a toy on a chair. Let your child find it and say where it is.','Put three things on the sofa, the table and the bed. Ask, “Where is the…?”','Let your child put something on the table and tell YOU where it is.']},
+ {t:'In the box',s:'The ball is in the box.',f:'mei',bg:'room',days:[['ball@in@box','cat@in@box','cup@on@box'],['shoe@in@box','book@on@box','duck@in@box'],['apple@in@box','dog@on@table','banana@in@box'],['hat@in@box','ball@on@chair','fish@in@box'],['key@in@box','car@in@box','cup@on@table']],
+  home:['Put a ball in a box. “Where is the ball?” “It is in the box.”','Tidy up together. “Put the car in the box, please.”','Pack the school bag. “The book is in the bag.”','Hide a toy in a box or a bag. Ask, “Where is it?”','At the shop, put things in the basket. “The milk is in the basket.”']},
+ {t:'Under the table',s:'The cup is under the table.',f:'tom',bg:'room',days:[['cup@under@table','cat@under@chair','ball@on@table'],['dog@under@table','shoe@under@chair','book@on@chair'],['duck@under@table','apple@on@table','car@under@chair'],['ball@under@chair','cup@on@chair','cat@under@table'],['key@under@table','hat@on@table','shoe@under@table']],
+  home:['Roll a ball under the table. Ask, “Where is the ball?”','Look for a shoe under the bed.','On or under? Put a cup on the table, then under it.','Your child hides a toy under something. YOU guess: “Is it under the chair?”','Outside, look for a cat or a bird under a car or a bench.']},
+ {t:'Next to',s:'The dog is next to the tree.',f:'zayn',bg:'park',days:[['dog@next@tree','cat@next@box','ball@next@chair'],['duck@next@tree','shoe@next@box','apple@next@table'],['bird@next@tree','cup@next@chair','dog@under@table'],['cat@next@tree','ball@in@box','book@next@table'],['flower@next@tree','car@next@box','duck@on@chair']],
+  home:['In the park, stand next to a tree. “I am next to the tree.”','At the table, say who is next to who. “Mum is next to me.”','Put two toys side by side. “The car is next to the dog.”','Take turns: you hide a toy next to something, then your child does.','Line up the shoes. Ask, “What is next to the red shoe?”']},
+ {t:'Behind or in front?',s:'The cat is behind the chair.',f:'ellie',bg:'room',days:[['cat@behind@chair','dog@front@chair','ball@behind@box'],['duck@behind@tree','shoe@front@box','cat@front@chair'],['dog@behind@chair','ball@front@tree','book@behind@box'],['bird@behind@tree','cup@front@chair','apple@behind@box'],['cat@behind@tree','car@front@box','dog@behind@box']],
+  home:['Hide behind a door. Ask, “Where am I?”','Stand in front of the mirror. “I am in front of the mirror.”','Put a toy behind a cushion. Ask where it is, then say “Found it!”','Behind or in front? Play with two chairs and a teddy.','Your child hides a toy behind something. You find it and say “Found it!”']},
+ {t:'Hide and seek',s:'Everything about where!',f:'amara',bg:'park',days:[['cup@on@table','ball@in@box','cat@under@chair'],['dog@next@tree','duck@behind@box','shoe@on@chair'],['apple@in@box','book@under@table','bird@behind@tree'],['ball@on@box','cup@in@box','dog@under@table'],['cat@front@chair','duck@next@box','hat@behind@chair']],
+  home:['Play hide and seek with a toy. Take three turns each.','Give two jobs: “Put the cup on the table, then the spoon in the box.”','Tidy up, two jobs at a time.','Ask “Where is…?” about three things in the kitchen.','Your child gives YOU two jobs to do.']},
+ {t:'Who is doing what?',s:'Nathan is running.',f:'nathan',bg:'park',days:[['nathan~run','mei~dance','amara~jump'],['tom~clap','safiya~stretch','zayn~run'],['joe~wave','ellie~clap','nathan~jump'],['amara~dance','tom~run','mei~stretch'],['zayn~jump','safiya~wave','joe~clap']],
+  home:['Run in the garden together. “I am running!”','Watch people in the street. Ask, “What is he doing?”','You clap. Your child says, “You are clapping.” Then swap.','Look at a picture book. Ask, “What is she doing?”','At the park, ask, “Who is running?”']},
 ];
 const MOVES=[['amara','jump','jumping','Can you jump?'],['nathan','run','running','Can you run on the spot?'],['mei','dance','dancing','Can you dance?'],['tom','clap','clapping','Can you clap?'],['safiya','stretch','stretching','Can you stretch up high?'],['zayn','watch','watching television',''],['ellie','school','going to school',''],['joe','shopgo','going shopping','']];
 const PARTS=[['hello','Hello'],['remember','Remember'],['make','Play'],['talk','Talk'],['real','Move']];
@@ -298,7 +345,7 @@ let D={name:'',look:1,adult:'grown-up',think:7,rate:.85,sound:1,calm:0,shop:'the
 try{D=Object.assign(D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const dayKey=(wk,d)=>`${wk}-${d}`;
-const nextUp=()=>{for(let i=0;i<7;i++)for(let d=0;d<5;d++)if(!D.days[dayKey(i,d)]?.done)return[i,d];return[6,4]};
+const nextUp=()=>{for(let i=0;i<WEEKS.length;i++)for(let d=0;d<5;d++)if(!D.days[dayKey(i,d)]?.done)return[i,d];return[WEEKS.length-1,4]};
 const name=()=>D.name.trim()||'friend';
 
 /* ================= helpers ================= */
@@ -341,7 +388,7 @@ let AC;const tone=(f,t=0,d=.16,v=.07,type='triangle')=>{if(!D.sound)return;try{A
 const fx={tap:()=>tone(520,0,.08,.04),pop:()=>{tone(420,0,.1);tone(760,.06,.14)},yes:()=>{tone(660);tone(880,.1,.22)},bell:()=>{tone(740,0,.5,.08,'sine');tone(587,.35,.7,.08,'sine')},hush:()=>tone(300,0,.14,.04,'sine'),fan:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.3))};
 
 /* ================= the street (home) ================= */
-const DOOR=['#ffc83d','#3e9e6e','#ef7aa0','#19a3b5','#8a5cc9','#e5484d','#f08a3c'];
+const DOOR=['#ffc83d','#3e9e6e','#ef7aa0','#19a3b5','#8a5cc9','#e5484d','#f08a3c','#2f7fd6','#d9534f','#5cb85c','#f0ad4e','#7a5cc9','#1fa79a','#e0607e'];
 function home(){
   run(async()=>{
     const[cw,cd]=nextUp(),W=WEEKS[cw];
@@ -371,13 +418,20 @@ function week(i){
     $('#back').onclick=home;$$('[data-d]').forEach(b=>b.onclick=()=>{fx.yes();session(i,+b.dataset.d)});});
 }
 /* any word as a picture: "cup", "red ball", "3 cats", "mei" */
-function parse(x){if(CAST[x])return{who:x};const[p,q]=x.split(' ');if(/^\d/.test(p)){const base=Object.keys(PL).find(k=>k+'s'===q||k+'es'===q);return{n:+p,o:base}}if(q)return{c:p,o:q};return{o:x}}
-function pic(x,cls=''){const p=parse(x);if(p.who)return`<span class="face ${cls}">${person(p.who)}</span>`;if(p.n)return`<span class="many n${p.n} ${cls}">${thing(p.o).repeat(p.n)}</span>`;return thing(p.o,p.c,cls)}
-function sent(x){const p=parse(x);if(p.who)return P('who:This','is:is','what:'+CAST[p.who].name);if(p.n)return P('who:These','is:are','more:'+NUM[p.n],'what:'+(PL[p.o]));if(p.c)return P('who:It','is:is','more:a '+p.c,'what:'+w(p.o));return itIs(p.o)}
-const short=x=>{const p=parse(x);return p.who?CAST[p.who].name:p.n?`${NUM[p.n]} ${PL[p.o]}`:p.c?`${p.c} ${w(p.o)}`:w(p.o)};
-const the=x=>parse(x).who||parse(x).n?short(x):'the '+short(x);
+const PH={on:'on',in:'in',under:'under',next:'next to',behind:'behind',front:'in front of'};
+const HIDE={table:'under',box:'in',chair:'behind',tree:'behind'};
+const OKP={table:['on','under','next'],box:['in','on','next','behind','front'],chair:['on','under','behind','front','next'],tree:['next','behind','front']};
+const ING={run:'running',jump:'jumping',dance:'dancing',clap:'clapping',wave:'waving',stretch:'stretching'};
+const opp=(pr,pl)=>{const o={on:pl==='box'?'in':'under',under:'on',in:'on',behind:'front',front:'behind',next:OKP[pl].includes('behind')?'behind':'on'}[pr];return OKP[pl].includes(o)?o:OKP[pl].find(q=>q!==pr)};
+const nm=k=>CAST[k].name;
+function scene(o,pr,pl,cls=''){const z=pl==='box'&&pr==='in'?`<span class="pb">${thing('boxin')}</span>`:'';return`<span class="scn pl-${pl} pr-${pr} ${cls}">${z}${o?`<span class="ob">${thing(o)}</span>`:''}<span class="pl">${thing(pl)}</span></span>`}
+function parse(x){if(x.includes('@')){const[o,pr,pl]=x.split('@');return{o,pr,pl}}if(x.includes('~')){const[aw,act]=x.split('~');return{aw,act}}if(CAST[x])return{who:x};const[p,q]=x.split(' ');if(/^\d/.test(p)){const base=Object.keys(PL).find(k=>k+'s'===q||k+'es'===q);return{n:+p,o:base}}if(q)return{c:p,o:q};return{o:x}}
+function pic(x,cls=''){const p=parse(x);if(p.pr)return scene(p.o,p.pr,p.pl,cls);if(p.act)return`<span class="fullp ${cls}">${person({...CAST[p.aw]},p.act)}</span>`;if(p.who)return`<span class="face ${cls}">${person(p.who)}</span>`;if(p.n)return`<span class="many n${p.n} ${cls}">${thing(p.o).repeat(p.n)}</span>`;return thing(p.o,p.c,cls)}
+function sent(x){const p=parse(x);if(p.pr)return P('who:The '+w(p.o),'is:is','more:'+PH[p.pr],'what:the '+p.pl);if(p.act)return P('who:'+nm(p.aw),'is:is','what:'+ING[p.act]);if(p.who)return P('who:This','is:is','what:'+CAST[p.who].name);if(p.n)return P('who:These','is:are','more:'+NUM[p.n],'what:'+(PL[p.o]));if(p.c)return P('who:It','is:is','more:a '+p.c,'what:'+w(p.o));return itIs(p.o)}
+const short=x=>{const p=parse(x);if(p.pr)return`${w(p.o)} ${PH[p.pr]} the ${p.pl}`;if(p.act)return`${nm(p.aw)} ${ING[p.act]}`;return p.who?CAST[p.who].name:p.n?`${NUM[p.n]} ${PL[p.o]}`:p.c?`${p.c} ${w(p.o)}`:w(p.o)};
+const the=x=>parse(x).who||parse(x).n||parse(x).act?short(x):'the '+short(x);
 const an=t=>(/^[aeiou]/i.test(t)?'an ':'a ')+t;
-const thatIs=x=>{const p=parse(x);return p.who?'That is '+short(x):p.n?'Those are '+short(x):'That is '+an(short(x))};
+const thatIs=x=>{const p=parse(x);if(p.pr)return'That is the '+short(x);if(p.act)return'That is '+short(x);return p.who?'That is '+short(x):p.n?'Those are '+short(x):'That is '+an(short(x))};
 
 /* ================= a day: five parts ================= */
 let cx; /* what is being played */
@@ -421,13 +475,14 @@ async function remember(){
   for(let i=0;i<4;i++){const x=q[i];
     if(i%2===0){const same=y=>y===x||(kind(y)!==kind(x)&&parse(y).o&&parse(y).o===parse(x).o),opts=mix([x,...mix(pool.filter(y=>!same(y)&&kind(y)===kind(x)).concat(pool.filter(y=>!same(y)&&kind(y)!==kind(x)))).slice(0,2)]);
       stage(friend(W.f)+bub+`<div class="cards">${opts.map(o=>`<button data-x="${o}" aria-label="${short(o)}">${pic(o)}</button>`).join('')}</div>`);panel('');
-      const ask=parse(x).who?`Where is ${short(x)}?`:`Show me ${the(x)}.`;panel(`<p class="ask">${ask}</p>`);await say(ask,W.f);await pick(x,W.f);
+      const px=parse(x),ask=px.who?`Where is ${short(x)}?`:px.pr||px.act?`Show me: ${full(sent(x)).replace(/^The/,'the')}`:`Show me ${the(x)}.`;panel(`<p class="ask">${ask}</p>`);await say(ask,W.f);await pick(x,W.f);
     }else{stage(friend(W.f)+bub+`<div class="peek"><button class="gift" id="gift" aria-label="Open the present"><span class="lid"></span><span class="box"></span><span class="in">${pic(x)}</span></button></div>`);panel('<p class="ask">What is inside? Open it!</p>');
-      await hold(tapOn($('#gift')));$('#gift').classList.add('open');fx.pop();await wait(500);await say(parse(x).who?'Who is this?':parse(x).n?'How many?':'What is it?',W.f);await myTurn(full(sent(x)),x,W.f)}
+      await hold(tapOn($('#gift')));$('#gift').classList.add('open');fx.pop();await wait(500);await say(qOf(x),W.f);await myTurn(full(sent(x)),x,W.f)}
   }
   await cheer();
 }
-const kind=x=>{const p=parse(x);return p.who?'w':p.n?'n':p.c?'c':'o'};
+const qOf=x=>{const p=parse(x);return p.pr?`Where is the ${w(p.o)}?`:p.act?`What is ${nm(p.aw)} doing?`:p.who?'Who is this?':p.n?'How many?':p.c?'What colour is it?':'What is it?'};
+const kind=x=>{const p=parse(x);if(p.pr)return'p';if(p.act)return'a';return p.who?'w':p.n?'n':p.c?'c':'o'};
 /* tap the right picture; a wrong tap is named kindly, never marked wrong */
 async function pick(x,f,attr='x'){
   for(;;){const b=await hold(tapOn($$(`[data-${attr}]:not(.off)`)));const v=b.dataset[attr];
@@ -464,9 +519,9 @@ async function sayRound(x,f,parts=sent(x)){await build(parts,f);await say(full(p
 
 /* 3. Play: a different game for each week, changing through the days */
 async function make(){const{W,wk,d,words}=cx;frame(W.bg);
-  const G=[[leaves,gifts,leaves,bubbles,gifts],[give,nearfar,give,nearfar,give],[doors,doors,doors,doors,doors],[silly,silly,silly,silly,silly],[paint,pop,paint,pop,paint],[count,basket,count,basket,count],[gifts,give,pop,count,silly]][wk][d];
+  const G=[[leaves,gifts,leaves,bubbles,gifts],[give,nearfar,give,nearfar,give],[doors,doors,doors,doors,doors],[silly,silly,silly,silly,silly],[paint,pop,paint,pop,paint],[count,basket,count,basket,count],[gifts,give,pop,count,silly],[putit,isiton,putit,isiton,putit],[putit,findit,putit,isiton,findit],[putit,findit,choose2,findit,choose2],[putit,whatnext,putit,whatnext,putit],[findit,choose2,findit,choose2,findit],[findit,isiton,putit,puttwo,choose2],[whoing,whatdoing,copyit,whoing,whatdoing]][wk][d];
   let round=words;if(wk===6&&d===1)round=['bag','pizza','icecream'];
-  for(const x of round)await G(x);await cheer(2)}
+  if(G===puttwo){await puttwo(round[0],round[1]);await putit(round[2])}else for(const x of round)await G(x);await cheer(2)}
 async function leaves(x){const f=cx.W.f;tip('Let your child rub the leaves away. Ask “What is it?” and wait before you help.');
   stage(friend(f)+bub+`<div class="hide"><span class="obj">${pic(x)}</span>${Array.from({length:20},(_,i)=>`<i class="lf" style="--x:${i%5*20+10}%;--y:${(i/5|0)*25+12}%;--r:${i*67%360}deg;--c:${['#e08a2c','#c9532b','#e5b22f','#8fae3d'][i%4]}"></i>`).join('')}</div>`);
   panel(`<p class="ask">Rub the leaves away!</p><div class="acts"><button class="act soft" id="blow">Blow the leaves</button></div>`);say('What is under the leaves?',f).catch(()=>{});
@@ -520,9 +575,55 @@ async function basket(x){const f=cx.W.f,{n,o}=parse(x);tip('Stop at the right nu
   for(let i=1;i<=n;i++){const b=await hold(tapOn($$('.cnt:not(.gone)')));b.classList.add('gone');$('#bn').textContent=i;fx.pop();await say(NUM[i])}
   await say(`Stop! ${cap(NUM[n])} ${PL[o]}.`,f);await sayRound(x,f)}
 
+/* ----- weeks 8 to 13: where is it? ----- */
+const solo=x=>`<span class="solo wide">${pic(x)}</span>`;
+async function dropOn(x,f,{quiet}={}){const{o,pr,pl}=parse(x),help=(cx.d||0)<2;
+  stage(friend(f)+bub+`<div class="putscn">${scene('',pr,pl)}<span class="scn pl-${pl} pr-${pr} zonebox"><span class="ob zone ${help?'show':''}" id="zone"></span></span></div><div class="tray"><button class="drag" data-x="${o}" aria-label="${w(o)}">${thing(o)}</button></div>`);
+  const q=`Put the ${w(o)} ${PH[pr]} the ${pl}.`;if(!quiet){panel(`<p class="ask">${q}</p>`);await say(q,f)}
+  const b=await hold(dragTo($$('.drag'),$('#zone')));stopTalk();b.remove();$('.putscn').innerHTML=scene(o,pr,pl,'landed');fx.yes();pose(f,'jump');await wait(500);pose(f,'idle')}
+async function putit(x){const f=cx.W.f;tip('Drag the picture to the right place, or tap it. Then do the same with a real cup and a real table.');
+  await dropOn(x,f);await say(qOf(x),f);await sayRound(x,f)}
+async function puttwo(x,y){const f=cx.W.f,a=parse(x),b=parse(y);tip('Two jobs in one go. Say both, then wait. Help with the second one if needed.');
+  stage(friend(f)+bub+solo(x).replace(/class="ob"/,'class="ob" style="opacity:0"'));
+  const q=`First, put the ${w(a.o)} ${PH[a.pr]} the ${a.pl}. Then put the ${w(b.o)} ${PH[b.pr]} the ${b.pl}.`;panel(`<p class="ask">${q}</p>`);await say(q,f);
+  await dropOn(x,f,{quiet:1});panel(`<p class="ask">Now the ${w(b.o)}.</p>`);await say(`Now the ${w(b.o)}.`,f);await dropOn(y,f,{quiet:1});
+  await say('You did two jobs!',f);await sayRound(x,f);await sayRound(y,f)}
+async function findit(x){const f=cx.W.f,{o,pr,pl}=parse(x);if(HIDE[pl]!==pr)return putit(x);
+  const others=mix(Object.keys(HIDE).filter(k=>k!==pl)).slice(0,2),spots=mix([pl,...others]);tip('Hide and find. Let your child choose where to look, and say where it is not.');
+  stage(friend(f)+bub+`<div class="cards spots">${spots.map(k=>`<button data-p="${k}" aria-label="Look ${PH[HIDE[k]]} the ${k}">${scene(k===pl?o:'',HIDE[k],k,'cover')}</button>`).join('')}</div>`);
+  const q=`Where is the ${w(o)}? Let’s look!`;panel(`<p class="ask">${q}</p>`);await say(q,f);
+  for(;;){const b=await hold(tapOn($$('[data-p]:not(.off)')));const k=b.dataset.p;$('.scn',b).classList.add('look');fx.tap();await wait(500);
+    if(k===pl){$('.scn',b).classList.remove('cover');b.classList.add('yes');fx.yes();pose(f,'jump');await say('Found it!',f);pose(f,'idle');break}
+    b.classList.add('off');fx.hush();await say(`It is not ${PH[HIDE[k]]} the ${k}.`,f)}
+  stage(friend(f)+bub+solo(x));await say(qOf(x),f);await sayRound(x,f)}
+async function isiton(x){const f=cx.W.f,{o,pr,pl}=parse(x),real=Math.random()<.5,q=real?pr:opp(pr,pl);tip('A yes or no question. Wait for the answer before you help.');
+  stage(friend(f)+bub+solo(x));const ask=`Is the ${w(o)} ${PH[q]} the ${pl}?`;panel(`<p class="ask">${ask}</p><div class="acts"><button class="act" data-yn="1">${ico('tick')}Yes</button><button class="act soft" data-yn="0">${ico('cross')}No</button></div>`);
+  await say(ask,f);const b=await hold(tapOn($$('[data-yn]')));const ok=(b.dataset.yn==='1')===real;
+  await say((ok?(real?'Yes! ':'That’s right, no! '):'Look again. ')+(real?'':`It is not ${PH[q]} the ${pl}. `)+full(sent(x)),f);await sayRound(x,f)}
+async function choose2(x){const f=cx.W.f,{o,pr,pl}=parse(x),alt=opp(pr,pl);tip('Two choices. Point to the picture as you say each word.');
+  stage(friend(f)+bub+solo(x));const ask=`Is the ${w(o)} ${PH[pr]} or ${PH[alt]} the ${pl}?`,ch=mix([pr,alt]);
+  panel(`<p class="ask">${cap(PH[ch[0]])} or ${PH[ch[1]]}?</p><div class="chips">${ch.map(k=>`<button class="chip more" data-pr="${k}">${PH[k]}</button>`).join('')}</div>`);await say(ask,f);
+  for(;;){const b=await hold(tapOn($$('[data-pr]:not(.off)')));if(b.dataset.pr===pr){fx.yes();break}b.classList.add('off');fx.hush();await say('Look again.',f)}
+  await say(`Yes! ${PH[pr]}.`,f);await sayRound(x,f)}
+async function whatnext(x){const f=cx.W.f,{o,pr,pl}=parse(x),opts=mix([o,...mix(['cup','ball','shoe','apple','duck','book','car','hat'].filter(k=>k!==o)).slice(0,2)]);tip('Look at the picture together. Point to the place, then ask the question.');
+  stage(friend(f)+bub+solo(x));const ask=`What is ${PH[pr]} the ${pl}?`;panel(`<p class="ask">${ask}</p><div class="chips pics">${opts.map(k=>`<button class="chip pic" data-x="${k}" aria-label="${w(k)}">${thing(k)}</button>`).join('')}</div>`);
+  await say(ask,f);await pick(o,f);await sayRound(x,f)}
+/* ----- week 14: who is doing what? ----- */
+const ACTS=Object.keys(ING),canDo=(k,a)=>!(k==='ellie'&&/run|jump|dance/.test(a));
+function others(x,n){const{aw,act}=parse(x),out=[];for(const k of mix(Object.keys(CAST)))if(k!==aw&&out.length<n){const a=mix(ACTS.filter(q=>q!==act&&canDo(k,q)&&!out.some(y=>y.endsWith('~'+q))))[0];if(a)out.push(k+'~'+a)}return out}
+async function whoing(x){const f=cx.W.f,{act}=parse(x),opts=mix([x,...others(x,2)]);tip('Three people, three actions. Ask “Who is running?” and let your child find them.');
+  stage(friend(f)+bub+`<div class="cards">${opts.map(o=>`<button data-x="${o}" aria-label="${short(o)}">${pic(o)}</button>`).join('')}</div>`);
+  const ask=`Who is ${ING[act]}?`;panel(`<p class="ask">${ask}</p>`);await say(ask,f);await pick(x,f);await sayRound(x,f)}
+async function whatdoing(x){const f=cx.W.f,{aw,act}=parse(x),alt=parse(others(x,1)[0]).act,ch=mix([act,alt]);tip('Say what the person is doing. Then do it yourselves!');
+  stage(friend(f)+bub+solo(x));const ask=`What is ${nm(aw)} doing?`;panel(`<p class="ask">${ask}</p><div class="chips">${ch.map(k=>`<button class="chip is" data-t="${k}">${cap(ING[k])}</button>`).join('')}</div>`);
+  await say(ask,f);for(;;){const b=await hold(tapOn($$('[data-t]:not(.off)')));if(b.dataset.t===act){fx.yes();break}b.classList.add('off');fx.hush();await say('Look again.',f)}await sayRound(x,f)}
+async function copyit(x){const f=cx.W.f,{aw,act}=parse(x);tip('Copy the action together, then say the sentence.');
+  stage(friend(f)+bub+solo(x));await say(`Look! ${nm(aw)} is ${ING[act]}.`,f);panel(`<div class="copy">${person({...LOOKS[D.look],img:0},act)}</div><div class="acts"><button class="act" id="did">${ico('tick')}I did it!</button></div><p class="ask">Can you do it too?</p>`);
+  await say('Can you do it too?',f);await hold(tapOn($('#did')));fx.yes();await say(qOf(x),f);await sayRound(x,f)}
+
 /* 4. Talk: the talking ball shows whose turn it is */
 function seats(f,x){frame(cx.W?.bg||'room',{steps:!cx.shop});
-  stage(`<div class="circle"><div class="seat a" data-who="${f}">${person(f)}<b>${CAST[f].name}</b></div><div class="seat b" data-who="me">${person(LOOKS[D.look])}<b>${esc(cap(name()))}</b></div><div class="seat c" data-who="gr">${person({...LOOKS[D.look],top:'#4a7fc1',legs:'#2b3a66',shoe:'#3a2a22',style:LOOKS[D.look].style==='puffs'||LOOKS[D.look].style==='pony'?'bob':LOOKS[D.look].style==='flat'?'flat':LOOKS[D.look].style})}<b>Grown-up</b></div><div class="tball" id="tball" data-at="a">${thing('ball','#ffc83d')}</div><span class="topic" id="topic">${x?pic(x):''}</span></div>${bub}`)}
+  stage(`<div class="circle"><div class="seat a" data-who="${f}">${person(f)}<b>${CAST[f].name}</b></div><div class="seat b" data-who="me">${person(LOOKS[D.look])}<b>${esc(cap(name()))}</b></div><div class="seat c" data-who="gr">${person({...LOOKS[D.look],img:0,top:'#4a7fc1',legs:'#2b3a66',shoe:'#3a2a22',style:LOOKS[D.look].style==='puffs'||LOOKS[D.look].style==='pony'?'bob':LOOKS[D.look].style==='flat'?'flat':LOOKS[D.look].style})}<b>Grown-up</b></div><div class="tball" id="tball" data-at="a">${thing('ball','#ffc83d')}</div><span class="topic" id="topic">${x?pic(x):''}</span></div>${bub}`)}
 async function ballTo(k,slow){const b=$('#tball');b.classList.toggle('slow',!!slow);b.dataset.at=k;$$('.seat').forEach(s=>s.classList.toggle('on',s.classList.contains(k)));await wait(slow?900:600)}
 async function turns(list,f){for(const[who,line,x]of list){
   if(x!==undefined)$('#topic').innerHTML=x?pic(x):'';
@@ -539,6 +640,13 @@ async function talk(){const{W,wk,d,words:[x,y,z]}=cx,f=W.f,N=cap(name()),F=CAST[
   if(wk===4)L=[['f',`I can see something ${parse(x).c}. What is it?`,x],['me',`It is a ${short(x)}.`,x],['f','Now ask your grown-up.',y],['me','What colour is it?',y],['g',`It is ${parse(y).c}.`,y]];
   if(wk===5)L=[['f',`How many ${PL[parse(x).o]}?`,x],['me',full(sent(x)),x],['f','Now you ask!',y],['me','How many?',y],['g',full(sent(y)),y]];
   if(wk===6){const g=q=>full(sent(q)),q=q=>parse(q).who?'Who is this?':parse(q).n?'How many?':parse(q).c?'What colour is it?':'What is it?';L=[['f',`Hello, ${N}!`,''],['me',`Hello, ${F}!`,''],['f',q(x),x],['me',g(x),x],['f','Now ask your grown-up.',y],['me',q(y),y],['g',g(y),y],['f',`Goodbye, ${N}!`,''],['me','Goodbye!','']]}
+  if(wk>=7&&wk<=12){const S=q=>full(sent(q)),o=q=>w(parse(q).o),Wq=q=>`Where is the ${o(q)}?`,X=parse(x),Y=parse(y);
+    if(wk===7||wk===8){const pr=wk===7?'on':'in';L=[['f',Wq(x),x],['me',S(x),x],['f',`Is the ${o(y)} ${PH[OKP[Y.pl].includes(pr)?pr:Y.pr]} the ${Y.pl}?`,y],['me',(Y.pr===pr||!OKP[Y.pl].includes(pr)?'Yes. ':'No. ')+S(y),y],['f','Now ask your grown-up.',z],['me',Wq(z),z],['g',S(z),z]]}
+    if(wk===9)L=[['f',`You hide the ${o(x)}. Then ask your grown-up.`,x],['me',Wq(x),x],['g',X.pr==='on'?`Is it under the ${X.pl}?`:`Is it on the ${X.pl}?`,x],['me',`No. It is ${PH[X.pr]} the ${X.pl}.`,x],['g',`Found it! ${S(x)}`,x]];
+    if(wk===10)L=[['f',`What is ${PH[X.pr]} the ${X.pl}?`,x],['me',S(x),x],['f','Now ask your grown-up.',y],['me',`What is ${PH[Y.pr]} the ${Y.pl}?`,y],['g',S(y),y]];
+    if(wk===11)L=[['f',Wq(x),x],['me',S(x),x],['f','Found it!',x],['me',Wq(y),y],['g',S(y),y],['me','Found it!',y]];
+    if(wk===12)L=[['f',Wq(x),x],['me',S(x),x],['f','Now ask your grown-up.',y],['me',Wq(y),y],['g',S(y),y],['g',Wq(z),z],['me',S(z),z],['f','We found them all!','']]}
+  if(wk===13){const S=q=>full(sent(q)),N_=q=>nm(parse(q).aw);L=[['f',`What is ${N_(x)} doing?`,x],['me',S(x),x],['f',`Who is ${ING[parse(y).act]}?`,y],['me',S(y),y],['f','Now ask your grown-up.',z],['me',`What is ${N_(z)} doing?`,z],['g',S(z),z]]}
   await say('The ball tells us whose turn it is.',f);await turns(L,f);await cheer(2)}
 
 /* 5. Move: copy the action, then use the sentence in real life */
@@ -553,7 +661,7 @@ async function real(){const{W,wk,d}=cx,m=MOVES[(wk*5+d)%MOVES.length],[who,act,i
   fx.yes();await finish()}
 async function finish(){const{W,wk,d}=cx,k=dayKey(wk,d),first=!D.days[k]?.done;D.days[k]={done:1,own:cx.own,help:cx.help};D.stars+=5;save();fx.fan();
   app.innerHTML=`<main class="fin">${place('party')}<div class="crowd">${['amara','joe','mei','nathan','ellie','tom','safiya','zayn'].map((k,i)=>person(k,['jump','dance','clap','jump','wave','dance','wave','clap'][i])).join('')}</div><section><h2>Well done, ${esc(cap(name()))}!</h2><p class="job"><b>Do it for real today</b>${esc(W.home[d])}</p><div class="acts"><button class="act" id="fh">${ico('home')}Back to our street</button><button class="act soft" id="fn">${ico('next')}Next day</button></div></section></main>`;
-  $('#fh').onclick=home;$('#fn').onclick=()=>{let n=wk*5+d+1;n<35?session(n/5|0,n%5):home()};await say(`Well done, ${name()}!`)}
+  $('#fh').onclick=home;$('#fn').onclick=()=>{let n=wk*5+d+1;n<WEEKS.length*5?session(n/5|0,n%5):home()};await say(`Well done, ${name()}!`)}
 
 /* ================= the shop: from a list of words to a conversation ================= */
 const GOODS=[['icecream','an ice cream'],['pizza','a pizza'],['burger','a burger'],['chocolate','some chocolate'],['sweets','some sweets'],['cola','a bottle of cola'],['banana','a banana'],['milk','some milk'],['apple','an apple']];
